@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
-import { fetchUsersApi } from './usersApi'
+import { fetchUsersApi, fetchUserByIdApi } from './usersApi'
 
 export const fetchUsers = createAsyncThunk(
     'users/fetchUsers',
@@ -8,11 +8,19 @@ export const fetchUsers = createAsyncThunk(
     }
 )
 
+export const fetchUserById = createAsyncThunk(
+    'users/fetchUserById',
+    async (id) => {
+        return await fetchUserByIdApi(id)
+    }
+)
+
 const usersSlice = createSlice({
     name: 'users',
     initialState: {
         list: [],
-        status: 'idle', // idle | loading | succeeded | failed
+        selectedUser: null,
+        status: 'idle',
         error: null,
     },
     reducers: {},
@@ -20,13 +28,25 @@ const usersSlice = createSlice({
         builder
             .addCase(fetchUsers.pending, state => {
                 state.status = 'loading'
-                state.error = null
             })
             .addCase(fetchUsers.fulfilled, (state, action) => {
                 state.status = 'succeeded'
                 state.list = action.payload
             })
             .addCase(fetchUsers.rejected, (state, action) => {
+                state.status = 'failed'
+                state.error = action.error.message
+            })
+
+            .addCase(fetchUserById.pending, state => {
+                state.status = 'loading'
+                state.selectedUser = null
+            })
+            .addCase(fetchUserById.fulfilled, (state, action) => {
+                state.status = 'succeeded'
+                state.selectedUser = action.payload
+            })
+            .addCase(fetchUserById.rejected, (state, action) => {
                 state.status = 'failed'
                 state.error = action.error.message
             })

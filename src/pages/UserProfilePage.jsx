@@ -1,29 +1,33 @@
+import { useEffect } from 'react'
 import { useParams } from 'react-router-dom'
-import { useSelector } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
+import { fetchUserById } from '../features/users/usersSlice'
+import './UserProfilePage.css'
 
 export default function UserProfilePage() {
     const { id } = useParams()
-    const { list, status } = useSelector(state => state.users)
+    const dispatch = useDispatch()
+    const { selectedUser, status, error } = useSelector(state => state.users)
+
+    useEffect(() => {
+        dispatch(fetchUserById(id))
+    }, [dispatch, id])
 
     if (status === 'loading') return <p>Загрузка...</p>
-
-    const user = list.find(u => u.id === Number(id))
-
-    if (!user) return <p>Пользователь не найден</p>
+    if (status === 'failed') return <p>{error}</p>
+    if (!selectedUser) return <p>Пользователь не найден</p>
 
     return (
-        <div>
-            <h1>Профиль пользователя</h1>
-
+        <div className="profile">
             <img
-                src={`https://i.pravatar.cc/150?u=${user.id}`}
+                className="avatar"
+                src={`https://i.pravatar.cc/150?u=${selectedUser.id}`}
                 alt="avatar"
             />
-
-            <p><b>Имя:</b> {user.name}</p>
-            <p><b>Username:</b> {user.username}</p>
-            <p><b>Email:</b> {user.email}</p>
-            <p><b>Телефон:</b> {user.phone}</p>
+            <h2>{selectedUser.name}</h2>
+            <p>@{selectedUser.username}</p>
+            <p>{selectedUser.email}</p>
+            <p>{selectedUser.phone}</p>
         </div>
     )
 }
